@@ -16,7 +16,7 @@ const URL_ERRORS: Record<string, string> = {
 
 export function LoginForm() {
   const params = useSearchParams();
-  const next = params.get("next") ?? "/today";
+  const next = params.get("next") ?? "/home";
   const urlError = URL_ERRORS[params.get("error") ?? ""];
 
   const [emailState, emailAction, sending] = useActionState<LoginState, FormData>(sendMagicLink, { step: "email" });

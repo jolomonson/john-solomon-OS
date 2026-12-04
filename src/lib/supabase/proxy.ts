@@ -61,7 +61,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (pathname === "/login" || pathname === "/") {
-    return redirectTo("/today");
+    return redirectTo("/home");
   }
 
   return response;
