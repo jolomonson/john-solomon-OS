@@ -1,5 +1,7 @@
 import { taskSchema, taskUpdateSchema } from "@/lib/schemas/portfolio";
 import type { ISODate } from "@/lib/dates";
+import { CARRIED_STATUS, carryCandidates } from "@/lib/tasks/day";
+import { toDataError } from "./errors";
 import { createRepo, type Db, type Row } from "./repo";
 
 export type Task = Row<"tasks">;
@@ -45,5 +47,40 @@ export const tasksRepo = {
   /** Return a task to its asset-derived kind. */
   resetKind(db: Db, id: string) {
     return base.update(db, id, { kind_overridden: false });
+  },
+
+  /**
+   * Carries open tasks from one day to another, the way the sheet rolls work
+   * forward: each gets a copy on `to` (linked by carried_from) and the original
+   * is marked "carried". `only` limits it to some task ids.
+   */
+  async carryOver(db: Db, from: ISODate, to: ISODate, only?: Set<string> | null): Promise<{ created: Task[]; carried: string[] }> {
+    const dayTasks = await tasksRepo.listForDate(db, from);
+    const candidates = carryCandidates(dayTasks).filter((t) => !only || only.has(t.id));
+    if (!candidates.length) return { created: [], carried: [] };
+
+    const copies = candidates.map((t) =>
+      taskSchema.parse({
+        title: t.title,
+        task_date: to,
+        asset_id: t.asset_id,
+        project_id: t.project_id,
+        // Keep a pinned kind pinned; otherwise let the asset decide again.
+        ...(t.kind_overridden ? { kind: t.kind, kind_overridden: true } : {}),
+        status: t.status === "in_progress" || t.status === "blocked" ? t.status : "todo",
+        status_note: t.status_note,
+        priority: t.priority,
+        links: t.links,
+        notes: t.notes,
+        carried_from: t.id,
+      }),
+    );
+    const { data: created, error } = await db.from("tasks").insert(copies).select("*");
+    if (error) throw toDataError(error);
+
+    const carried = candidates.map((t) => t.id);
+    const { error: markError } = await db.from("tasks").update({ status: CARRIED_STATUS }).in("id", carried);
+    if (markError) throw toDataError(markError);
+    return { created: created ?? [], carried };
   },
 };
