@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { requireUser } from "@/lib/auth";
+import { runAction, type ActionResult } from "@/lib/action-result";
 import { DataError } from "@/lib/data/errors";
 import type { Db } from "@/lib/data/repo";
 import { tasksRepo, type Task } from "@/lib/data/tasks";
@@ -9,21 +9,9 @@ import { isoDate, uuid } from "@/lib/schemas/common";
 import { taskSchema, taskUpdateSchema } from "@/lib/schemas/portfolio";
 import { MAX_TOP3 } from "@/lib/tasks/day";
 
-export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
+export type { ActionResult };
 
-async function run<T>(fn: (db: Db) => Promise<T>): Promise<ActionResult<T>> {
-  try {
-    const { db } = await requireUser();
-    return { ok: true, data: await fn(db) };
-  } catch (e) {
-    if (e instanceof z.ZodError) return { ok: false, error: e.issues[0]?.message ?? "Invalid input", code: "INVALID" };
-    if (e instanceof DataError) return { ok: false, error: e.message, code: e.code };
-    // redirect() from requireUser must propagate.
-    if (e && typeof e === "object" && "digest" in e) throw e;
-    console.error(e);
-    return { ok: false, error: "Something went wrong. Try again." };
-  }
-}
+const run = runAction;
 
 /** Top 3 means three: refuse a fourth on the same day. */
 async function assertTop3Room(db: Db, date: string, exceptId?: string) {

@@ -85,7 +85,7 @@ describe.skipIf(!enabled)("database: seed, RLS and rules", () => {
       expect(c.settings).toBe(1);
       expect(c.goals).toBe(24);
       expect(c.assets).toBe(26);
-      expect(c.option_sets).toBe(47);
+      expect(c.option_sets).toBe(48); // 47 seeded + "Partial" from seed_user_extras
       expect(c.goal_assets).toBe(3);
       expect(c.income_entries).toBe(1);
       expect(c.monthly_snapshots).toBe(1);

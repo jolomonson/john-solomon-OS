@@ -90,6 +90,79 @@ export type Database = {
           },
         ]
       }
+      backlog_items: {
+        Row: {
+          asset_id: string | null
+          created_at: string
+          id: string
+          import_key: string | null
+          links: string[]
+          notes: string | null
+          priority: string
+          scheduled_for: string | null
+          source: string
+          status: string
+          task_id: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          asset_id?: string | null
+          created_at?: string
+          id?: string
+          import_key?: string | null
+          links?: string[]
+          notes?: string | null
+          priority?: string
+          scheduled_for?: string | null
+          source?: string
+          status?: string
+          task_id?: string | null
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          asset_id?: string | null
+          created_at?: string
+          id?: string
+          import_key?: string | null
+          links?: string[]
+          notes?: string | null
+          priority?: string
+          scheduled_for?: string | null
+          source?: string
+          status?: string
+          task_id?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "backlog_items_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "backlog_items_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "v_asset_focus"
+            referencedColumns: ["asset_id"]
+          },
+          {
+            foreignKeyName: "backlog_items_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contacts: {
         Row: {
           asset_id: string | null
@@ -1604,6 +1677,7 @@ export type Database = {
             Returns: string
           }
       seed_user_data: { Args: never; Returns: undefined }
+      seed_user_extras: { Args: { p_uid: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

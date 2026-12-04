@@ -2,9 +2,10 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /** Switch between managing the day and reading the trends. */
-export function TodayTabs({ current, date }: { current: "board" | "insights"; date?: string }) {
+export function TodayTabs({ current, date }: { current: "board" | "backlog" | "insights"; date?: string }) {
   const tabs = [
     { key: "board", label: "Board", href: date ? `/today?date=${date}` : "/today" },
+    { key: "backlog", label: "Backlog", href: "/today/backlog" },
     { key: "insights", label: "Insights", href: "/today/insights" },
   ] as const;
   return (

@@ -67,7 +67,8 @@ export const tasksRepo = {
         project_id: t.project_id,
         // Keep a pinned kind pinned; otherwise let the asset decide again.
         ...(t.kind_overridden ? { kind: t.kind, kind_overridden: true } : {}),
-        status: t.status === "in_progress" || t.status === "blocked" ? t.status : "todo",
+        // Started/blocked stay as they were; partly-done work continues as "Started".
+        status: t.status === "in_progress" || t.status === "blocked" ? t.status : t.status === "partial" ? "in_progress" : "todo",
         status_note: t.status_note,
         priority: t.priority,
         links: t.links,
